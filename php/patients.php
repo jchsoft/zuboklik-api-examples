@@ -5,7 +5,7 @@
 declare(strict_types=1);
 
 $apiUrl = getenv('ZUBOKLIK_API_URL') ?: 'https://zuboklik.cz/api/v1';
-$apiKey = getenv('ZUBOKLIK_API_KEY') ?: exit("set ZUBOKLIK_API_KEY\n");
+$apiKey = getenv('ZUBOKLIK_API_KEY') ?: throw new RuntimeException('set ZUBOKLIK_API_KEY');
 
 // Thrown for every non-2xx answer. $errors is the parsed "errors" array of the response.
 class ApiError extends Exception
@@ -79,7 +79,7 @@ echo "5. Patients deactivated\n";
 // 6. A deactivated (or unknown) patient answers 404.
 try {
     api('GET', "/patients/{$jana['id']}");
-    exit("the API still returns a deactivated patient\n");
+    throw new RuntimeException('the API still returns a deactivated patient');
 } catch (ApiError $error) {
     echo "6. Deactivated patient not found: HTTP {$error->status}, {$error->errors[0]['name']}\n";
 }
@@ -87,7 +87,7 @@ try {
 // 7. A wrong key answers 401.
 try {
     api('GET', '/patients', key: 'not-a-valid-key');
-    exit("the API accepted a wrong key\n");
+    throw new RuntimeException('the API accepted a wrong key');
 } catch (ApiError $error) {
     echo "7. Wrong key refused: HTTP {$error->status}, {$error->errors[0]['name']}\n";
 }

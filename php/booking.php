@@ -5,7 +5,7 @@
 declare(strict_types=1);
 
 $apiUrl = getenv('ZUBOKLIK_API_URL') ?: 'https://zuboklik.cz/api/v1';
-$apiKey = getenv('ZUBOKLIK_API_KEY') ?: exit("set ZUBOKLIK_API_KEY\n");
+$apiKey = getenv('ZUBOKLIK_API_KEY') ?: throw new RuntimeException('set ZUBOKLIK_API_KEY');
 
 // Thrown for every non-2xx answer. $errors is the parsed "errors" array of the response.
 class ApiError extends Exception
@@ -84,7 +84,7 @@ $from = date('Y-m-d', strtotime('+1 day'));
 $to = date('Y-m-d', strtotime('+31 days'));
 $vacancies = api('GET', "/vacancies?from=$from&to=$to&duration=30")['vacancies'];
 if (count($vacancies) < 2) {
-    exit("the practice has fewer than two free slots in the next 30 days\n");
+    throw new RuntimeException('the practice has fewer than two free slots in the next 30 days');
 }
 [$first, $second] = $vacancies;
 echo '4. Free slots found: ', slot($first), ' and ', slot($second), "\n";
@@ -102,7 +102,7 @@ echo '5. Appointment booked: ', slot($entry), "\n";
 // 6. Booking the same slot again is refused with 409 and its own error name, so code can react to it.
 try {
     api('POST', '/entries', $booking);
-    exit("the API booked one slot twice\n");
+    throw new RuntimeException('the API booked one slot twice');
 } catch (ApiError $error) {
     echo "6. Same slot refused: HTTP {$error->status}, {$error->errors[0]['name']}\n";
 }
@@ -118,7 +118,7 @@ echo "8. Appointment read: {$entry['patient']['last_name']}, note \"{$entry['not
 // 9. Errors: a patient without a last name is refused with 422 and a list of reasons.
 try {
     api('POST', '/patients', ['patient' => ['first_name' => 'Jan']]);
-    exit("the API accepted an invalid patient\n");
+    throw new RuntimeException('the API accepted an invalid patient');
 } catch (ApiError $error) {
     echo "9. Invalid patient refused: HTTP {$error->status}, attribute {$error->errors[0]['attribute']}\n";
 }
