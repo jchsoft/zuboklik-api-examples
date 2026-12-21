@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 $apiUrl = getenv('ZUBOKLIK_API_URL') ?: 'https://zuboklik.cz/api/v1';
-$apiKey = getenv('ZUBOKLIK_API_KEY') ?: exit("set ZUBOKLIK_API_KEY\n");
+$apiKey = getenv('ZUBOKLIK_API_KEY') ?: throw new RuntimeException('set ZUBOKLIK_API_KEY');
 const WEBHOOK_URL = 'https://example.com/zuboklik-webhook'; // your endpoint; must be https and publicly reachable
 
 // Thrown for every non-2xx answer. $errors is the parsed "errors" array of the response.
@@ -61,7 +61,7 @@ echo '2. Webhooks listed: ', active_count(), " active\n";
 // 3. A URL that is not https (or points to a private address) is refused with 422.
 try {
     api('POST', '/webhooks', ['webhook' => ['url' => 'http://example.com/zuboklik-webhook']]);
-    exit("the API accepted a plain http URL\n");
+    throw new RuntimeException('the API accepted a plain http URL');
 } catch (ApiError $error) {
     echo "3. Plain http refused: HTTP {$error->status}, attribute {$error->errors[0]['attribute']}\n";
 }

@@ -6,7 +6,7 @@
 declare(strict_types=1);
 
 $apiUrl = getenv('ZUBOKLIK_API_URL') ?: 'https://zuboklik.cz/api/v1';
-$apiKey = getenv('ZUBOKLIK_API_KEY') ?: exit("set ZUBOKLIK_API_KEY\n");
+$apiKey = getenv('ZUBOKLIK_API_KEY') ?: throw new RuntimeException('set ZUBOKLIK_API_KEY');
 // Where to start reading changes. A real integration stores the cursor of the last change it processed
 // and never needs this; the example starts "now" unless told otherwise.
 $since = getenv('ZUBOKLIK_SYNC_SINCE') ?: gmdate('Y-m-d\TH:i:s\Z');
@@ -83,7 +83,7 @@ echo "1. Patient paired: {$patient['first_name']} {$patient['last_name']}, exter
 // 2. A repeated request (say, after a timeout) creates nothing: 409 and the existing record comes back.
 try {
     api('POST', '/patients', $newPatient);
-    exit("the API created the same patient twice\n");
+    throw new RuntimeException('the API created the same patient twice');
 } catch (ApiError $error) {
     $same = ($error->body['patient']['id'] ?? null) === $patient['id'] ? 'true' : 'false';
     echo "2. Repeated request created nothing: HTTP {$error->status}, {$error->errors[0]['name']}, same patient: $same\n";
